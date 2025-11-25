@@ -2,6 +2,9 @@
 
 A simple, modern web tool that generates shareable ChatGPT links for any question.
 
+> [!TIP]
+> **Try it live:** [https://thilina-fcodelabs.github.io/LMChatGPT4U/](https://thilina-fcodelabs.github.io/LMChatGPT4U/)
+
 ## Features
 
 - **Clean, minimal UI** with a dark theme and teal accents
