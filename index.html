@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Let Me ChatGPT That For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0f1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a2332;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #22d3ee;
+      --accent-hover: #06b6d4;
+      --accent-glow: rgba(34, 211, 238, 0.3);
+      --border: #2d3a4f;
+      --success: #10b981;
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-primary);
+      background-image: 
+        radial-gradient(ellipse at top, rgba(34, 211, 238, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-primary);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.3),
+        0 2px 4px -2px rgba(0, 0, 0, 0.2);
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      resize: vertical;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .result-container {
+      margin-top: 24px;
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+
+    .result-container.visible {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-box {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .result-url {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .btn-copy {
+      padding: 14px 20px;
+      background: transparent;
+      color: var(--text-secondary);
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      min-width: 100px;
+    }
+
+    .btn-copy:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-copy.copied {
+      color: var(--success);
+    }
+
+    .btn-copy svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: opacity var(--transition);
+    }
+
+    .footer a:hover {
+      opacity: 0.8;
+    }
+
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.25rem;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .result-box {
+        flex-direction: column;
+      }
+
+      .btn-copy {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Let Me ChatGPT That For You</h1>
+      <p>Generate a shareable ChatGPT link for any question</p>
+    </header>
+
+    <main class="card">
+      <div class="input-group">
+        <label for="question">Your Question</label>
+        <textarea 
+          id="question" 
+          placeholder="e.g., How do I center a div in CSS?"
+          autofocus
+        ></textarea>
+      </div>
+
+      <button class="btn btn-primary" id="generateBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        Generate Link
+      </button>
+
+      <div class="result-container" id="resultContainer">
+        <p class="result-label">Generated Link</p>
+        <div class="result-box">
+          <div class="result-url" id="resultUrl"></div>
+          <button class="btn btn-copy" id="copyBtn">
+            <svg id="copyIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copyText">Copy</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Powered by <a href="https://chat.openai.com" target="_blank" rel="noopener">ChatGPT</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const questionInput = document.getElementById('question');
+    const generateBtn = document.getElementById('generateBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const resultUrl = document.getElementById('resultUrl');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyText = document.getElementById('copyText');
+    const copyIcon = document.getElementById('copyIcon');
+
+    function generateChatGPTUrl(question) {
+      const encoded = encodeURIComponent(question.trim()).replace(/%20/g, '+');
+      return `https://chat.openai.com/?q=${encoded}`;
+    }
+
+    function showResult(url) {
+      resultUrl.textContent = url;
+      resultContainer.classList.add('visible');
+      // Reset copy button state
+      resetCopyButton();
+    }
+
+    function resetCopyButton() {
+      copyBtn.classList.remove('copied');
+      copyText.textContent = 'Copy';
+      copyIcon.innerHTML = `
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      `;
+    }
+
+    function showCopiedState() {
+      copyBtn.classList.add('copied');
+      copyText.textContent = 'Copied!';
+      copyIcon.innerHTML = `
+        <polyline points="20 6 9 17 4 12"/>
+      `;
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        // Fallback for older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      }
+    }
+
+    generateBtn.addEventListener('click', () => {
+      const question = questionInput.value.trim();
+      if (!question) {
+        questionInput.focus();
+        return;
+      }
+      const url = generateChatGPTUrl(question);
+      showResult(url);
+    });
+
+    // Allow Enter key (with Ctrl/Cmd) to generate
+    questionInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        generateBtn.click();
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const url = resultUrl.textContent;
+      const success = await copyToClipboard(url);
+      if (success) {
+        showCopiedState();
+        setTimeout(resetCopyButton, 2000);
+      }
+    });
+  </script>
+</body>
+</html>
+
